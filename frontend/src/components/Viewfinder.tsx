@@ -67,7 +67,11 @@ export function Viewfinder({
     setCameraReady(false);
 
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      setCameraError('Live camera capture is unavailable in this browser.');
+      const insecureHint =
+        typeof window !== 'undefined' && !window.isSecureContext
+          ? 'Live browser camera requires HTTPS on mobile. Use "Upload Photo Instead" to snap or pick a photo.'
+          : 'Live camera capture is unavailable in this browser.';
+      setCameraError(insecureHint);
       return;
     }
 

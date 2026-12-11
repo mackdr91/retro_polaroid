@@ -25,7 +25,17 @@ export interface SavePhotoPayload {
 }
 
 export function getApiBaseUrl(): string {
-  const configured = import.meta.env.VITE_API_URL as string | undefined;
+  const configured = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
+  const isLanClient =
+    typeof window !== 'undefined' &&
+    window.location.hostname !== 'localhost' &&
+    window.location.hostname !== '127.0.0.1';
+
+  // Use same-origin Vite proxy paths when accessed from a phone/LAN IP.
+  if (isLanClient && (!configured || configured.includes('localhost'))) {
+    return '';
+  }
+
   return (configured ?? 'http://localhost:4000').replace(/\/+$/, '');
 }
 
