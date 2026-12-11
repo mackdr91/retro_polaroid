@@ -5,6 +5,7 @@
  */
 
 import fs from 'node:fs';
+import path from 'node:path';
 import cors from 'cors';
 import express, { type Express, type Request, type Response } from 'express';
 import { createPhotoDatabase, type PhotoDatabase } from './db/database.js';
@@ -15,6 +16,7 @@ export interface AppConfig {
   databasePath: string;
   uploadDir: string;
   corsOrigin: string;
+  staticDir?: string;
 }
 
 export interface AppInstance {
@@ -53,6 +55,22 @@ export function createApp(config: AppConfig): AppInstance {
   });
 
   app.use('/api/photos', createPhotosRouter(db, config.uploadDir));
+
+  app.use('/api', (_req: Request, res: Response) => {
+    res.status(404).json({ error: 'Route not found.' });
+  });
+
+  if (config.staticDir && fs.existsSync(config.staticDir)) {
+    const resolvedStaticDir = path.resolve(config.staticDir);
+    app.use(express.static(resolvedStaticDir));
+    app.get('*', (req: Request, res: Response, next) => {
+      if (req.path.startsWith('/uploads')) {
+        next();
+        return;
+      }
+      res.sendFile(path.join(resolvedStaticDir, 'index.html'));
+    });
+  }
 
   app.use((_req: Request, res: Response) => {
     res.status(404).json({ error: 'Route not found.' });

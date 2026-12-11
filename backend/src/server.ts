@@ -14,11 +14,13 @@ const port = Number(process.env.PORT ?? 4000);
 const databasePath = path.resolve(process.env.DATABASE_PATH ?? './data/retro_polaroid.db');
 const uploadDir = path.resolve(process.env.UPLOAD_DIR ?? './uploads');
 const corsOrigin = process.env.CORS_ORIGIN ?? 'http://localhost:5173';
+const staticDir = process.env.STATIC_DIR ? path.resolve(process.env.STATIC_DIR) : undefined;
 
 const { app, db } = createApp({
   databasePath,
   uploadDir,
   corsOrigin,
+  staticDir,
 });
 
 const server = app.listen(port, () => {
