@@ -1,7 +1,7 @@
 /*
  * Author: Domonick Mack
  * Date: 2026-12-11
- * Description: Darkroom studio tabletop layout displaying developed retro prints.
+ * Description: Pitch-black architectural tabletop displaying developed retro prints.
  */
 
 import { Download, Trash2 } from 'lucide-react';
@@ -19,39 +19,41 @@ export function TabletopPreview({ photos, onDownload, onRemove }: TabletopPrevie
   return (
     <section
       aria-label="Studio tabletop prints"
-      className="studio-tabletop-surface mt-6 rounded-2xl border border-studio-border p-5 sm:p-7"
+      className="studio-tabletop-surface mt-5 border border-studio-border p-4 sm:mt-6 sm:p-7"
     >
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
+      <div className="mb-6 flex flex-wrap items-baseline justify-between gap-2 border-b border-studio-border pb-3">
         <div>
-          <h2 className="font-mono text-sm font-bold uppercase tracking-widest text-studio-cream">
+          <h2 className="font-serif text-xl font-medium italic text-studio-cream sm:text-2xl">
             Studio Tabletop
           </h2>
-          <p className="text-xs text-studio-muted">
-            Developed prints appear on the darkroom table ready to inspect or download.
+          <p className="mt-0.5 text-xs text-studio-muted">
+            Developed prints laid across the darkroom table.
           </p>
         </div>
-        <span className="rounded-full border border-studio-border bg-studio-panel px-3 py-1 font-mono text-xs text-studio-muted">
-          {photos.length} {photos.length === 1 ? 'shot' : 'shots'}
+        <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-studio-muted">
+          {photos.length} {photos.length === 1 ? 'Print' : 'Prints'}
         </span>
       </div>
 
       {photos.length === 0 ? (
-        <div className="flex min-h-[180px] flex-col items-center justify-center rounded-xl border border-dashed border-studio-border/80 bg-studio-bg/40 p-6 text-center">
-          <p className="text-sm font-medium text-studio-cream">The studio table is clear</p>
-          <p className="mt-1 text-xs text-studio-muted">
-            Snap from your camera or upload a photo above to lay down your first retro print.
+        <div className="flex min-h-[160px] flex-col items-center justify-center border border-dashed border-studio-border bg-black/60 p-6 text-center">
+          <p className="font-serif text-base italic text-studio-cream">
+            The studio table is empty
+          </p>
+          <p className="mt-1 max-w-sm text-xs text-studio-muted">
+            Press the shutter above or upload a photograph to lay down your first retro print.
           </p>
         </div>
       ) : (
-        <ul className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <ul className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {photos.map((photo, index) => {
             const tiltClass = ROTATION_ANGLES[index % ROTATION_ANGLES.length];
             return (
               <li
                 key={photo.id}
-                className={`group relative flex flex-col items-center transition duration-200 hover:z-10 hover:rotate-0 hover:-translate-y-1 ${tiltClass}`}
+                className={`group flex flex-col items-center transition duration-200 hover:z-10 hover:rotate-0 hover:-translate-y-1 ${tiltClass}`}
               >
-                <div className="w-full max-w-[280px] overflow-hidden rounded-sm bg-studio-panel shadow-[0_20px_40px_rgba(0,0,0,0.65)] ring-1 ring-white/10">
+                <div className="w-full max-w-[280px] overflow-hidden bg-studio-panel shadow-[0_24px_48px_rgba(0,0,0,0.9)] ring-1 ring-white/10">
                   <img
                     src={photo.imageUrl}
                     alt={photo.caption ? `Retro print: ${photo.caption}` : 'Developed retro print'}
@@ -59,12 +61,12 @@ export function TabletopPreview({ photos, onDownload, onRemove }: TabletopPrevie
                   />
                 </div>
 
-                <div className="mt-2.5 flex items-center gap-2">
+                <div className="mt-3 flex items-center gap-2">
                   <button
                     type="button"
                     aria-label={`Download print ${photo.caption || photo.id}`}
                     onClick={() => onDownload(photo)}
-                    className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-studio-border bg-studio-panel px-2.5 py-1 text-xs text-studio-cream transition hover:border-studio-amber"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 border border-studio-border bg-black px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-studio-cream transition hover:border-studio-cream/50"
                   >
                     <Download className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Save</span>
@@ -73,7 +75,7 @@ export function TabletopPreview({ photos, onDownload, onRemove }: TabletopPrevie
                     type="button"
                     aria-label={`Remove print ${photo.caption || photo.id}`}
                     onClick={() => onRemove(photo.id)}
-                    className="inline-flex min-h-[32px] items-center gap-1 rounded-lg border border-studio-border bg-studio-panel px-2.5 py-1 text-xs text-studio-muted transition hover:border-rose-500/60 hover:text-rose-400"
+                    className="inline-flex min-h-[40px] items-center gap-1.5 border border-studio-border bg-black px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-studio-muted transition hover:border-rose-500/60 hover:text-rose-400"
                   >
                     <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Remove</span>

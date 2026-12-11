@@ -1,7 +1,7 @@
 /*
  * Author: Domonick Mack
  * Date: 2026-12-11
- * Description: Root React component orchestrating the dark studio viewfinder, controls, and tabletop.
+ * Description: Root React component orchestrating the pitch-black mobile-first retro studio.
  */
 
 import { useEffect, useRef, useState } from 'react';
@@ -73,15 +73,21 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-studio-bg text-studio-cream">
+    <div
+      style={{
+        paddingBottom: 'env(safe-area-inset-bottom, 0px)',
+      }}
+      className="min-h-[100dvh] bg-black text-studio-cream"
+    >
       <StudioHeader mode={mode} onModeChange={setMode} photoCount={photos.length} />
 
-      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[1fr_340px]">
+      <main className="mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
+        <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_340px] lg:gap-6">
           <Viewfinder
             mode={mode}
             settings={settings}
             isDeveloping={isDeveloping}
+            photoCount={photos.length}
             onDevelop={handleDevelop}
             onSwitchToUpload={() => setMode('upload')}
           />

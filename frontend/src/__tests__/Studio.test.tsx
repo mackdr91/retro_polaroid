@@ -100,16 +100,22 @@ describe('RetroShot 90s Studio utilities', () => {
 });
 
 describe('RetroShot 90s Studio UI', () => {
-  it('switches capture modes, frames, filters, and updates caption preview', () => {
+  it('switches capture modes, camera lens, frames, and updates caption preview', () => {
     render(<App />);
 
-    expect(screen.getByRole('heading', { name: /RETROSHOT '96/i })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: /RetroShot/i })).toBeInTheDocument();
+
+    // Toggle front/rear camera lens for mobile devices.
+    const lensToggle = screen.getByRole('button', { name: /Switch front or rear camera/i });
+    expect(lensToggle).toHaveTextContent(/Front/i);
+    fireEvent.click(lensToggle);
+    expect(lensToggle).toHaveTextContent(/Rear/i);
 
     // Switch to Upload Photo mode.
     const uploadButton = screen.getByRole('button', { name: /^Upload Photo$/i });
     fireEvent.click(uploadButton);
     expect(uploadButton).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText(/Drop a photo here or click to browse/i)).toBeInTheDocument();
+    expect(screen.getByText(/Drop a photo here or tap to browse/i)).toBeInTheDocument();
 
     // Switch frame to 35mm Film.
     const filmButton = screen.getByRole('button', { name: /35mm Film/i });

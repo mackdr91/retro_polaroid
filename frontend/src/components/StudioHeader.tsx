@@ -1,7 +1,7 @@
 /*
  * Author: Domonick Mack
  * Date: 2026-12-11
- * Description: Studio top bar with darkroom branding and capture mode switcher.
+ * Description: Editorial black top bar with Playfair Display branding and mobile-first mode toggle.
  */
 
 import { Camera, Upload } from 'lucide-react';
@@ -15,39 +15,47 @@ interface StudioHeaderProps {
 
 export function StudioHeader({ mode, onModeChange, photoCount }: StudioHeaderProps) {
   return (
-    <header className="border-b border-studio-border bg-studio-panel/90 backdrop-blur-md">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-4 py-3.5 sm:px-6">
-        <div className="flex items-center gap-3">
+    <header
+      style={{
+        paddingTop: 'env(safe-area-inset-top, 0px)',
+        paddingLeft: 'env(safe-area-inset-left, 0px)',
+        paddingRight: 'env(safe-area-inset-right, 0px)',
+      }}
+      className="sticky top-0 z-30 border-b border-studio-border bg-black/90 backdrop-blur-md"
+    >
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+        <div className="flex items-baseline gap-2.5">
+          <h1 className="font-serif text-xl font-semibold italic tracking-tight text-studio-cream sm:text-2xl">
+            RetroShot
+          </h1>
+          <span className="font-mono text-[10px] tracking-[0.2em] text-studio-amber">
+            &apos;96
+          </span>
           <span
             aria-hidden="true"
-            className="inline-flex h-3 w-3 rounded-full bg-studio-amber shadow-[0_0_12px_rgba(255,122,47,0.85)]"
+            className="hidden h-3 w-px bg-studio-border sm:inline-block"
           />
-          <div>
-            <h1 className="font-mono text-base font-bold tracking-wider text-studio-cream sm:text-lg">
-              RETROSHOT &apos;96
-            </h1>
-            <p className="font-mono text-[11px] tracking-widest text-studio-muted">
-              DARKROOM STUDIO • {photoCount} {photoCount === 1 ? 'PRINT' : 'PRINTS'}
-            </p>
-          </div>
+          <p className="hidden font-mono text-[10px] uppercase tracking-[0.18em] text-studio-muted sm:inline">
+            Analog Lab • {photoCount} {photoCount === 1 ? 'Print' : 'Prints'}
+          </p>
         </div>
 
         <div
           role="group"
           aria-label="Capture source mode"
-          className="inline-flex rounded-lg border border-studio-border bg-studio-bg p-1"
+          className="inline-flex border border-studio-border bg-studio-panel p-0.5"
         >
           <button
             type="button"
             aria-pressed={mode === 'camera'}
             onClick={() => onModeChange('camera')}
-            className={`inline-flex min-h-[36px] items-center gap-2 rounded-md px-3.5 py-1.5 text-sm font-medium transition ${
+            className={`inline-flex min-h-[38px] items-center gap-1.5 px-3 py-1.5 text-xs font-medium tracking-wide transition sm:px-4 ${
               mode === 'camera'
-                ? 'bg-studio-amber text-[#111115] shadow-sm'
+                ? 'bg-studio-cream text-black'
                 : 'text-studio-muted hover:text-studio-cream'
             }`}
           >
-            <Camera className="h-4 w-4" aria-hidden="true" />
+            <Camera className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Live Camera</span>
           </button>
 
@@ -55,13 +63,13 @@ export function StudioHeader({ mode, onModeChange, photoCount }: StudioHeaderPro
             type="button"
             aria-pressed={mode === 'upload'}
             onClick={() => onModeChange('upload')}
-            className={`inline-flex min-h-[36px] items-center gap-2 rounded-md px-3.5 py-1.5 text-sm font-medium transition ${
+            className={`inline-flex min-h-[38px] items-center gap-1.5 px-3 py-1.5 text-xs font-medium tracking-wide transition sm:px-4 ${
               mode === 'upload'
-                ? 'bg-studio-amber text-[#111115] shadow-sm'
+                ? 'bg-studio-cream text-black'
                 : 'text-studio-muted hover:text-studio-cream'
             }`}
           >
-            <Upload className="h-4 w-4" aria-hidden="true" />
+            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Upload Photo</span>
           </button>
         </div>

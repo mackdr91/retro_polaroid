@@ -208,11 +208,11 @@ function drawPolaroidFrame(
 
   if (caption.trim()) {
     ctx.save();
-    ctx.fillStyle = '#23232A';
-    ctx.font = '700 48px "Caveat", cursive, serif';
+    ctx.fillStyle = '#1E1E24';
+    ctx.font = '400 36px "Playwrite US Trad", "Playfair Display", Georgia, serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(caption.trim(), canvasWidth / 2, photoY + photoHeight + 120, photoWidth - 40);
+    ctx.fillText(caption.trim(), canvasWidth / 2, photoY + photoHeight + 120, photoWidth - 48);
     ctx.restore();
   }
 }
