@@ -1,11 +1,13 @@
 /*
  * Author: Domonick Mack
  * Date: 2026-12-11
- * Description: Root React component orchestrating the pitch-black mobile-first retro studio.
+ * Description: Root React component connecting the retro studio UI to the backend SQLite photo API.
  */
 
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import { deletePhoto, fetchPhotos, updatePhotoCaption, uploadPhoto } from './api/photosApi';
 import { ControlDeck } from './components/ControlDeck';
+import { PhotoModal } from './components/PhotoModal';
 import { StudioHeader } from './components/StudioHeader';
 import { TabletopPreview } from './components/TabletopPreview';
 import { Viewfinder } from './components/Viewfinder';
@@ -22,54 +24,88 @@ export function App() {
     dateStamp: formatRetroDateStamp(),
   }));
   const [photos, setPhotos] = useState<StudioPhoto[]>([]);
+  const [isLoadingPhotos, setIsLoadingPhotos] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [developError, setDevelopError] = useState<string | null>(null);
   const [isDeveloping, setIsDeveloping] = useState(false);
-  const photosRef = useRef<StudioPhoto[]>([]);
-  photosRef.current = photos;
+  const [selectedPhoto, setSelectedPhoto] = useState<StudioPhoto | null>(null);
 
-  useEffect(() => {
-    return () => {
-      for (const photo of photosRef.current) {
-        if (photo.imageUrl.startsWith('blob:')) {
-          URL.revokeObjectURL(photo.imageUrl);
-        }
-      }
-    };
+  const loadArchive = useCallback(async () => {
+    setIsLoadingPhotos(true);
+    setLoadError(null);
+    try {
+      const list = await fetchPhotos();
+      setPhotos(list);
+    } catch (err) {
+      setLoadError(
+        err instanceof Error ? err.message : 'Unable to reach the darkroom backend service.',
+      );
+    } finally {
+      setIsLoadingPhotos(false);
+    }
   }, []);
 
-  const handleDevelop = (blob: Blob) => {
+  useEffect(() => {
+    void loadArchive();
+  }, [loadArchive]);
+
+  const handleDevelop = async (blob: Blob) => {
     setIsDeveloping(true);
+    setDevelopError(null);
     try {
-      const objectUrl = URL.createObjectURL(blob);
-      const nextPhoto: StudioPhoto = {
-        id: crypto.randomUUID(),
-        imageUrl: objectUrl,
+      const savedPhoto = await uploadPhoto({
+        blob,
         frameType: settings.frameType,
         filterType: settings.filterType,
-        caption: settings.caption.trim() || null,
-        dateStamp: settings.showDateStamp ? settings.dateStamp.trim() || null : null,
-        createdAt: new Date().toISOString(),
-      };
-      setPhotos((prev) => [nextPhoto, ...prev]);
+        caption: settings.caption,
+        dateStamp: settings.showDateStamp ? settings.dateStamp : null,
+      });
+      setPhotos((prev) => [savedPhoto, ...prev]);
+    } catch (err) {
+      setDevelopError(
+        err instanceof Error
+          ? err.message
+          : 'Could not save print to backend. You can still Export PNG directly.',
+      );
     } finally {
       setIsDeveloping(false);
     }
   };
 
-  const handleDownloadPhoto = (photo: StudioPhoto) => {
-    const link = document.createElement('a');
-    link.href = photo.imageUrl;
-    link.download = `retroshot-${photo.id.slice(0, 8)}.png`;
-    link.click();
+  const handleDownloadPhoto = async (photo: StudioPhoto) => {
+    const filename = `retroshot-${photo.id.slice(0, 8)}.png`;
+    try {
+      const response = await fetch(photo.imageUrl);
+      if (!response.ok) {
+        throw new Error('Download failed');
+      }
+      const blob = await response.blob();
+      const objectUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = objectUrl;
+      link.download = filename;
+      link.click();
+      URL.revokeObjectURL(objectUrl);
+    } catch {
+      const fallbackLink = document.createElement('a');
+      fallbackLink.href = photo.imageUrl;
+      fallbackLink.download = filename;
+      fallbackLink.target = '_blank';
+      fallbackLink.rel = 'noopener noreferrer';
+      fallbackLink.click();
+    }
   };
 
-  const handleRemovePhoto = (id: string) => {
-    setPhotos((prev) => {
-      const target = prev.find((item) => item.id === id);
-      if (target && target.imageUrl.startsWith('blob:')) {
-        URL.revokeObjectURL(target.imageUrl);
-      }
-      return prev.filter((item) => item.id !== id);
-    });
+  const handleUpdateCaption = async (id: string, caption: string | null) => {
+    const updated = await updatePhotoCaption(id, caption);
+    setPhotos((prev) => prev.map((item) => (item.id === id ? updated : item)));
+    setSelectedPhoto((prev) => (prev && prev.id === id ? updated : prev));
+  };
+
+  const handleDeletePhoto = async (id: string) => {
+    await deletePhoto(id);
+    setPhotos((prev) => prev.filter((item) => item.id !== id));
+    setSelectedPhoto((prev) => (prev && prev.id === id ? null : prev));
   };
 
   return (
@@ -82,6 +118,22 @@ export function App() {
       <StudioHeader mode={mode} onModeChange={setMode} photoCount={photos.length} />
 
       <main className="mx-auto max-w-6xl px-3 py-4 sm:px-6 sm:py-6">
+        {developError && (
+          <div
+            role="alert"
+            className="mb-4 flex items-center justify-between gap-3 border border-rose-500/40 bg-studio-panel px-4 py-2.5 font-mono text-xs text-rose-400"
+          >
+            <span>{developError}</span>
+            <button
+              type="button"
+              onClick={() => setDevelopError(null)}
+              className="border border-studio-border px-2 py-1 text-[10px] uppercase text-studio-cream"
+            >
+              Dismiss
+            </button>
+          </div>
+        )}
+
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_340px] lg:gap-6">
           <Viewfinder
             mode={mode}
@@ -97,10 +149,22 @@ export function App() {
 
         <TabletopPreview
           photos={photos}
+          isLoading={isLoadingPhotos}
+          loadError={loadError}
+          onRetryLoad={() => void loadArchive()}
+          onSelectPhoto={setSelectedPhoto}
           onDownload={handleDownloadPhoto}
-          onRemove={handleRemovePhoto}
+          onRemove={handleDeletePhoto}
         />
       </main>
+
+      <PhotoModal
+        photo={selectedPhoto}
+        onClose={() => setSelectedPhoto(null)}
+        onUpdateCaption={handleUpdateCaption}
+        onDownload={handleDownloadPhoto}
+        onDelete={handleDeletePhoto}
+      />
     </div>
   );
 }
