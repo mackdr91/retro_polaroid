@@ -2,13 +2,14 @@
   "name": "retro-polaroid-backend",
   "version": "1.0.0",
   "private": true,
+  "type": "module",
   "description": "Lightweight Express + SQLite backend for Retro Polaroid 90s Darkroom Studio",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "tsc",
     "start": "node dist/server.js",
     "typecheck": "tsc --noEmit",
-    "lint": "eslint src --ext .ts",
+    "lint": "eslint src",
     "test": "vitest run"
   },
   "dependencies": {
