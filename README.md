@@ -5,7 +5,7 @@ A classic, sleek darkroom-inspired retro 90s camera and photo-framing web app. C
 ## Tech Stack
 - **Frontend:** React, Vite, TypeScript, Tailwind CSS, HTML5 Canvas
 - **Backend:** Node.js, Express, TypeScript, SQLite (`better-sqlite3`)
-- **Infrastructure:** Docker, Docker Compose, GitHub Actions, Railway-ready
+- **Infrastructure:** Docker, Docker Compose, GitHub Actions
 
 ## Getting Started
 
