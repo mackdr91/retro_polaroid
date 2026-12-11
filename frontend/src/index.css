@@ -1,0 +1,64 @@
+/*
+ * Author: Domonick Mack
+ * Date: 2026-12-11
+ * Description: Global Tailwind styles, darkroom color tokens, and accessible dialog defaults.
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+  --studio-bg: #0e0e11;
+  --studio-panel: #18181d;
+  --studio-amber: #ff7a2f;
+}
+
+body {
+  background-color: var(--studio-bg);
+  color: #f5f2eb;
+  font-family: 'Inter', system-ui, sans-serif;
+  min-height: 100vh;
+}
+
+:where(a:any-link, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--studio-amber);
+  outline-offset: 2px;
+}
+
+/* Native modal dialog scroll containment & darkroom backdrop */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  background-color: rgba(6, 6, 9, 0.82);
+  backdrop-filter: blur(6px);
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+/* Subtle darkroom tabletop grid/grain surface */
+.studio-tabletop-surface {
+  background-color: #111115;
+  background-image:
+    radial-gradient(circle at 25% 15%, rgba(255, 122, 47, 0.06), transparent 45%),
+    radial-gradient(circle at 80% 85%, rgba(245, 242, 235, 0.03), transparent 40%),
+    linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
+}
+
+@keyframes shutter-flash {
+  0% {
+    opacity: 0.92;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.animate-shutter-flash {
+  animation: shutter-flash 320ms ease-out forwards;
+}
